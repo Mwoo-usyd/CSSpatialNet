@@ -12,6 +12,10 @@
 #' repeated p times.
 #' @param Sigma_list List of cell-type-specific covariance matrices
 #' @param W Spatial weight matrix
+#' @param D_Ainv_list List (length K) of each
+#' \eqn{D_k \times (I_{np}-P_{k}W)^{-1}}
+#' @param Ainv_D_list List (length K) of each
+#' \eqn{(I_{np}-P_{k}W)^{-1} \times D_k}
 #'
 #' @return List of matrices, each corresponding to the derivative of V with
 #' respect to a spatial autocorrelation parameter
@@ -25,14 +29,13 @@
 calcul_dV_dPk <- function(Ainv_list,
                           D_list,
                           Sigma_list,
-                          W) {
+                          W,
+                          D_Ainv_list,
+                          Ainv_D_list) {
   K <- length(Ainv_list)
   n <- nrow(W)
   p <- nrow(Ainv_list[[1]])/n
   dV_dPk_list <- lapply(c(1:K), function(k) {
-    ainv_d <- t(t(as.matrix(Ainv_list[[k]])) * diag(D_list[[k]]))
-    d_ainv <- Ainv_list[[k]] * diag(D_list[[k]])
-
     sigmak_kron_In <- Matrix(kronecker(Sigma_list[[k]],
                                        diag(n)),
                              sparse = TRUE)
@@ -47,7 +50,7 @@ calcul_dV_dPk <- function(Ainv_list,
       inside <- kron_m1_W %*% Ainv_list[[k]] %*% sigmak_kron_In +
         sigmak_kron_In %*% Ainv_list[[k]] %*% kron_m1_W
 
-      deriv_current <- d_ainv %*% inside %*% ainv_d
+      deriv_current <- D_Ainv_list[[k]] %*% inside %*% Ainv_D_list[[k]]
       grad_list <- grad_list %>% append(list(deriv_current))
     }
     return(grad_list)

@@ -12,6 +12,10 @@
 #' \eqn{np \times np} matrix whose values are the k'th cell type proportions,
 #' repeated p times.
 #' @param n Sample size
+#' @param D_Ainv_list List (length K) of each
+#' \eqn{D_k \times (I_{np}-P_{k}W)^{-1}}
+#' @param Ainv_D_list List (length K) of each
+#' \eqn{(I_{np}-P_{k}W)^{-1} \times D_k}
 #'
 #' @return List of matrices, each corresponding to the derivative of V with
 #' respect to a gene-gene covariance matrix parameter
@@ -24,12 +28,14 @@
 
 calcul_dV_dSigmak <- function(Ainv_list,
                               D_list,
-                              n) {
+                              n,
+                              Ainv_D_list,
+                              D_Ainv_list) {
   K <- length(Ainv_list)
   p <- nrow(Ainv_list[[1]])/n
   dV_dPk_list <- lapply(c(1:K), function(k) {
-    ainv_d <- t(t(as.matrix(Ainv_list[[k]])) * diag(as.matrix(D_list[[k]])))
-    d_ainv <- Ainv_list[[k]] * diag(as.matrix(D_list[[k]]))
+    # ainv_d <- t(t(as.matrix(Ainv_list[[k]])) * diag(as.matrix(D_list[[k]])))
+    # d_ainv <- Ainv_list[[k]] * diag(as.matrix(D_list[[k]]))
     grad_list <- list()
     for (i in 1:p) {
       for (j in i:p) {
@@ -38,7 +44,7 @@ calcul_dV_dSigmak <- function(Ainv_list,
         mat1[i,j] <- 1
 
         kron_m1_In <- Matrix(kronecker(mat1, diag(n)), sparse = TRUE)
-        deriv_current <- d_ainv %*% kron_m1_In %*% ainv_d
+        deriv_current <- D_Ainv_list[[k]] %*% kron_m1_In %*% Ainv_D_list[[k]]
         grad_list <- grad_list %>% append(list(deriv_current))
       }
     }

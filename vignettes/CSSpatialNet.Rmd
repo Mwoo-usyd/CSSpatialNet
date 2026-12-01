@@ -23,21 +23,15 @@ collapse = FALSE
 
 ```{r, message=FALSE, warning=FALSE}
 # Installation
-# install.packages("devtools")
-# devtools::install_github("SydneyBioX/wSIR")
-
-# library(wSIR) # package itself
-library(magrittr) # for %>% 
-library(ggplot2) # for ggplot
-# library(doBy) # for which.maxn
-library(vctrs) # for vec_rep_each
-# library(umap) # for umap
-# library(class) # for example wSIR application
-# library(SpatialExperiment) # for creating SpatialExperiment object
+# library(devtools)
+# devtools::install_github("Mwoo-usyd/CSSpatialNet")
 
 library(CSSpatialNet)
-
-library(gtools)
+library(magrittr) # for %>% 
+library(ggplot2) # for ggplot
+library(vctrs) # for vec_rep_each
+library(gtools) # for rdirichlet
+library(emo) # for emo::ji
 
 set.seed(2026)
 ```
@@ -60,6 +54,31 @@ can be used to construct confidence intervals or perform hypothesis tests.
 1) Set up model
 2) Maximum likelihood with ADAM optimiser for parameter estimation
 3) Standard errors calculated with Fisher information
+
+CSSpatialNet begins with modelling the gene expression matrix for each cell type
+with a spatial autoregressive model Specifically, for gene expression matrix in
+cell type $k$ denoted $X_k$, we have $X_k = W \times X_k \times P_k + E_k$, 
+where:
+- $W$ is the $n \times n$ spatial weight matrix (with 0 along the diagonal)
+- $P_k$ is the $p \times p$ diagonal matrix of spatial autocorrelations in cell
+type $k$
+- $E_k$ is the non-spatial error term, where $E_k \sim N(0, \Sigma_k)$ and 
+$\Sigma_k$ is the $p \times p$ non-spatial gene-gene covariance matrix within
+cell type $k$
+
+CSSpatialNet assumes the cell type proportions inside each spot to be known
+(in a similar way to CSNet [citation]). This means we can write the spot-level
+gene expression matrix as $X = \sum_{k=1}^K \pi_k \times X_k$, where $\pi_k$ is
+the diagonal matrix of the proportion of cell type $k$ inside each spot.
+
+Using those expressions, we can then express $X$ as a function of $\pi_k$ and 
+$W$, which are both known, and $P_k$ and $\Sigma_k$, which we aim to estimate.
+Since $X$ is normally distributed, the log-likelihood can be written using the
+variables above, which CSSpatialNet maximises to obtain maximum likelihood
+estimates for $P_k$ and $\Sigma_k$.
+
+CSSpatialNet also allows for computing the standard errors of the parameters
+through the Fisher Information Matrix. This is also included in this package.
 
 ## Vignette overview
 
@@ -87,7 +106,7 @@ We then randomly generate each cell type's gene expression matrix under the
 correct model. 
 
 ```{r}
-n <- 225
+n <- 400
 p <- 2
 K <- 2
 P1 <- diag(c(0, 0.7))
@@ -133,10 +152,10 @@ Below is displayed the expression of gene 1 within each cell type and in the
 spot-level dataset. It is important to note that this gene has no spatial
 autocorrelation in cell type 1, since $P_1[1] = 0$, which corresponds to no 
 clear pattern in the first facet. There is spatial autocorrelation for cell type 
-2, since $P_2[1] \neq 0$, corresponding to a visible clumping in the middle
-facet. The spot-level expression has a mild level of clumping. CSSpatialNet
-attemps to recover the spatial autocorrelation for each gene within each cell
-type, while also estimating the gene-gene covariance matrices.
+2, since $P_2[1] \neq 0$, corresponding to visible clumping in the middle
+facet. The spot-level expression has a mild level of clumping in the right 
+facet. CSSpatialNet attemps to recover the spatial autocorrelation for each gene 
+within each cell type, while also estimating the gene-gene covariance matrices.
 
 ```{r}
 X_df <- data.frame(g1 = c(X_ct1[,1],X_ct2[,1],X[,1]),
@@ -161,28 +180,44 @@ ggplot(X_df, aes(x = spatial1, y = spatial2, colour = g1)) +
 
 ## Real data application
 
-Load some real data
-Pseudo-spot or actually spot-based? Maybe actual spots
+Real pseudo-spot-level spatial data application coming soon!
 
 # CSSpatialNet for spatial autocorrelation and gene-gene covariance estimation
 
 ## CSSpatialNet computation
 
-Below we run CSSpatialNet on the simulated data we created before.
+Below we run CSSpatialNet on the simulated data we created before, using the
+`CSSpatialNet` function.
 
 ```{r}
-set.seed(2026)
 csspatialnet_out <- CSSpatialNet(X = X,
                                  proportions = props_mat,
                                  W = weights,
                                  print_every = 50)
-# csspatialnet_out$SEs
+```
 
+Next we calculate confidence intervals for each parameter using the
+`calculate_CIs` function. These can be straightforwardly interpreted to 
+analyse the input dataset.
+
+```{r}
 CI_dataframe <- calculate_CIs(X = X, 
                               proportions = props_mat, 
                               CSSpatialNet_output = csspatialnet_out)
+CI_dataframe
 ```
 
-The 
+In this simulation setup, we can visually check if the resulting confidence 
+intervals contain the true values we set originally. In this result, it is only
+for the first parameter, which corresponds to the spatial autocorrelation of 
+gene 1 in cell type 1, that the estimated confidence interval of 
+$(-0.049, 0.692)$ does not contain the true value of $0$ in this case. 
 
 ## Case study
+
+Coming soon `emo::ji("sunglasses")`
+
+
+
+
+

@@ -36,7 +36,7 @@ calcul_d2l_dVinvdX_matrix <- function(Ainv_list,
     return(Ainv_list[[k]] * diag(D_list[[k]]))
   })
   Ainv_D_list <- lapply(c(1:K), function(k){
-    return(t(t(as.matrix(Ainv_list[[k]])) * diag(D_list[[k]])))
+    return(Matrix::t(Matrix::t(as.matrix(Ainv_list[[k]])) * diag(D_list[[k]])))
   })
 
   V_inv <- solve(V)
@@ -44,26 +44,37 @@ calcul_d2l_dVinvdX_matrix <- function(Ainv_list,
   # Sigmak matrices
   dV_dSigmak_list <- calcul_dV_dSigmak(Ainv_list = Ainv_list,
                                        D_list = D_list,
-                                       n = n)
-  t_dV_dSigmak_list <- lapply(dV_dSigmak_list, function(x){t(as.matrix(x))})
+                                       n = n,
+                                       Ainv_D_list = Ainv_D_list,
+                                       D_Ainv_list = D_Ainv_list)
+  t_dV_dSigmak_list <- lapply(dV_dSigmak_list,
+                              function(x){Matrix::t(Matrix::Matrix(x,
+                              sparse = TRUE))})
   dV_dSigmak_x_Vinv_list <- lapply(dV_dSigmak_list, function(x) {
-    return(x %*% V_inv)
+    return(Matrix::Matrix(x, sparse = TRUE) %*%
+             Matrix::Matrix(V_inv,sparse = TRUE))
   })
   t_dV_dSigmak_x_Vinv_list <- lapply(dV_dSigmak_x_Vinv_list,
-                                     function(x){t(as.matrix(x))})
+                                     function(x){Matrix::t(Matrix::Matrix(x,
+                                     sparse = TRUE))})
 
   # Pk matrices
   dV_dPk_list <- calcul_dV_dPk(Ainv_list = Ainv_list,
                                D_list = D_list,
                                W = W,
-                               Sigma_list = Sigma_list)
+                               Sigma_list = Sigma_list,
+                               Ainv_D_list = Ainv_D_list,
+                               D_Ainv_list = D_Ainv_list)
   t_dV_dPk_list <- lapply(dV_dPk_list,
-                          function(x){t(as.matrix(x))})
+                          function(x){Matrix::t(Matrix::Matrix(x,
+                          sparse = TRUE))})
   dV_dPk_x_Vinv_list <- lapply(dV_dPk_list, function(x) {
-    return(x %*% V_inv)
+    return(Matrix::Matrix(x, sparse = TRUE) %*%
+           Matrix::Matrix(V_inv,sparse = TRUE))
   })
   t_dV_dPk_x_Vinv_list <- lapply(dV_dPk_x_Vinv_list,
-                                 function(x){t(as.matrix(x))})
+                                 function(x){Matrix::t(Matrix::Matrix(x,
+                                 sparse = TRUE))})
 
   dV_dX_Vinv_list <- append(dV_dPk_x_Vinv_list, dV_dSigmak_x_Vinv_list)
   t_dV_dX_Vinv_list <- append(t_dV_dPk_x_Vinv_list, t_dV_dSigmak_x_Vinv_list)
