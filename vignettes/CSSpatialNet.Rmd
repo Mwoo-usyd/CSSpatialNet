@@ -217,7 +217,3 @@ $(-0.049, 0.692)$ does not contain the true value of $0$ in this case.
 
 Coming soon `emo::ji("sunglasses")`
 
-
-
-
-
