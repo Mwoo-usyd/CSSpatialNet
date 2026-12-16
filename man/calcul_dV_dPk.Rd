@@ -4,7 +4,7 @@
 \alias{calcul_dV_dPk}
 \title{calcul_dV_dPk}
 \usage{
-calcul_dV_dPk(Ainv_list, D_list, Sigma_list, W)
+calcul_dV_dPk(Ainv_list, D_list, Sigma_list, W, D_Ainv_list, Ainv_D_list)
 }
 \arguments{
 \item{Ainv_list}{List of matrices of the form
@@ -18,6 +18,12 @@ repeated p times.}
 \item{Sigma_list}{List of cell-type-specific covariance matrices}
 
 \item{W}{Spatial weight matrix}
+
+\item{D_Ainv_list}{List (length K) of each
+\eqn{D_k \times (I_{np}-P_{k}W)^{-1}}}
+
+\item{Ainv_D_list}{List (length K) of each
+\eqn{(I_{np}-P_{k}W)^{-1} \times D_k}}
 }
 \value{
 List of matrices, each corresponding to the derivative of V with

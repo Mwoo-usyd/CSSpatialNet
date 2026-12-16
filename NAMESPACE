@@ -4,7 +4,9 @@ export(CSSpatialNet)
 export(calculate_CIs)
 importFrom(Matrix,
   Matrix,
-  bdiag
+  bdiag,
+  solve,
+  t
 )
 importFrom(dplyr,mutate)
 importFrom(magrittr,"%>%")

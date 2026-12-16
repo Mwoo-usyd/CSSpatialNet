@@ -16,6 +16,9 @@
 #'
 #' @return Vector of standard errors for each parameter
 #'
+#' @importFrom Matrix t
+#' @importFrom Matrix solve
+#'
 #' @keywords internal
 
 se_from_estim <- function(estim,
@@ -39,9 +42,9 @@ se_from_estim <- function(estim,
                   Sigma_list = Sigma_list,
                   D_list = D_list)
   dl_dVinv <- calcul_dl_dVinv(vec_X = vec_X, V = V)
-  dl_dVinv_Vinv <- Matrix::t(solve(Matrix::t(Matrix::Matrix(V,
-                                                            sparse = TRUE)),
-                                   Matrix::t(Matrix::Matrix(dl_dVinv,
+  # return(c(str(dl_dVinv), dim(dl_dVinv), length(dl_dVinv)))
+  dl_dVinv_Vinv <- Matrix::t(Matrix::solve(Matrix::Matrix(V,sparse = TRUE),
+                                           Matrix::t(Matrix::Matrix(dl_dVinv,
                                                             sparse = TRUE))))
 
   second_deriv_mat <- -calcul_d2l_dVinvdX_matrix(Ainv_list = Ainv_list,

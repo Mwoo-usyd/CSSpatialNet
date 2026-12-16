@@ -4,7 +4,7 @@
 \alias{calcul_dV_dSigmak}
 \title{calcul_dV_dSigmak}
 \usage{
-calcul_dV_dSigmak(Ainv_list, D_list, n)
+calcul_dV_dSigmak(Ainv_list, D_list, n, Ainv_D_list, D_Ainv_list)
 }
 \arguments{
 \item{Ainv_list}{List of matrices of the form
@@ -16,6 +16,12 @@ autocorrelation of the i'th gene in the k'th cell type}
 repeated p times.}
 
 \item{n}{Sample size}
+
+\item{Ainv_D_list}{List (length K) of each
+\eqn{(I_{np}-P_{k}W)^{-1} \times D_k}}
+
+\item{D_Ainv_list}{List (length K) of each
+\eqn{D_k \times (I_{np}-P_{k}W)^{-1}}}
 }
 \value{
 List of matrices, each corresponding to the derivative of V with

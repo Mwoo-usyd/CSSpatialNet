@@ -50,7 +50,10 @@ optim_procedure <- function(W,
 
   # initialise parameters
   estim_vals <- get_estim_inits(p = p, K = K)
-  likelihood_vals <- c(likelihood_from_estim(estim = estim_vals, vec_X = vec_X, D_list = D_list, svd_obj = svd_obj))
+  likelihood_vals <- c(likelihood_from_estim(estim = estim_vals,
+                                             vec_X = vec_X,
+                                             D_list = D_list,
+                                             svd_obj = svd_obj))
   m_vec <- rep(0, p*K*2+K*triangle_num)
   v_vec <- rep(0, p*K*2+K*triangle_num)
 

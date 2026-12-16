@@ -73,14 +73,12 @@ calcul_grad_P <- function(P_list,
   intermediate_product <- solve(V, as.matrix(term1))
   F_mat <- t(solve(t(as.matrix(V)), t(intermediate_product)))
 
-  grad_list <- list()
-
   G_list <- lapply(c(1:K), function(k){
     G_mat <- Ainv_D_list[[k]] %*% F_mat %*% D_Ainv_list[[k]]
     return(G_mat)
   })
 
-  for (k in 1:K) {
+  P_grads_list <- lapply(c(1:K), function(k) {
     current_P_i_deriv <- matrix(0, nrow = p, ncol = p)
 
     kron_component <- Matrix(kronecker(Sigma_list[[k]], diag(n)), sparse = TRUE)
@@ -98,9 +96,10 @@ calcul_grad_P <- function(P_list,
       deriv_current <- -sum(diag(as.matrix(G_list[[k]] %*% inside)))
       current_P_i_deriv[i,i] <- deriv_current
     }
-    grad_list <- grad_list %>% append(list(current_P_i_deriv))
-  }
-  for (k in 1:K) {
+    return(current_P_i_deriv)
+  })
+
+  Sigma_grads_list <- lapply(c(1:K), function(k) {
     G_mat_current <- G_list[[k]]
 
     current_Sigma_i_deriv <- matrix(0, nrow = p, ncol = p)
@@ -112,7 +111,9 @@ calcul_grad_P <- function(P_list,
         current_Sigma_i_deriv[i,j] <- -sum(diag(as.matrix(G_subset)))
       }
     }
-    grad_list <- grad_list %>% append(list(current_Sigma_i_deriv))
-  }
+    return(current_Sigma_i_deriv)
+  })
+
+  grads_list <- c(P_grads_list, Sigma_grads_list)
   return(grad_list)
 }

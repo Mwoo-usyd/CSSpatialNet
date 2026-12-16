@@ -20,6 +20,8 @@
 #' @return Matrix of partial second derivatives of log-likelihood with respect
 #' to \eqn{V^{-1}} and each parameter.
 #'
+#' @importFrom Matrix t
+#'
 #' @keywords internal
 #'
 calcul_d2l_dVinvdX_matrix <- function(Ainv_list,
