@@ -114,6 +114,6 @@ calcul_grad_P <- function(P_list,
     return(current_Sigma_i_deriv)
   })
 
-  grads_list <- c(P_grads_list, Sigma_grads_list)
+  grad_list <- c(P_grads_list, Sigma_grads_list)
   return(grad_list)
 }
