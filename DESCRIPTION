@@ -20,5 +20,6 @@ BugReports: https://github.com/Mwoo-usyd/CSSpatialNet/issues
 Depends: R (>= 4.4.0),
 Imports: magrittr (>= 2.0), vctrs (>= 0.6), Matrix, purrr, dplyr, mvtnorm, rlang
 Suggests: BiocStyle, ggplot2, knitr, gtools, mvnfast, emo
+Remotes: hadley/emo
 VignetteBuilder: knitr
 NeedsCompilation: yes
