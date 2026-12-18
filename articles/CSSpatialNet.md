@@ -12,6 +12,7 @@ library(ggplot2) # for ggplot
 library(vctrs) # for vec_rep_each
 library(gtools) # for rdirichlet
 library(emo) # for emo::ji
+library(dplyr) # for across, mutate
 
 set.seed(2026)
 ```
@@ -204,39 +205,28 @@ analyse the input dataset.
 CI_dataframe <- calculate_CIs(X = X, 
                               proportions = props_mat, 
                               CSSpatialNet_output = csspatialnet_out)
-CI_dataframe
+
+# round dataframe to 3 decimal places
+CI_dataframe %>%
+  mutate(across(where(is.numeric), ~ round(.x, digits = 3))) %>%
+  print()
 ```
 
-    ##      cell_type           gene       estim         SE              param_type
-    ## 1  Cell type 1         Gene 1  0.38304440 0.17714218 Spatial autocorrelation
-    ## 2  Cell type 1         Gene 2  0.68340186 0.06688912 Spatial autocorrelation
-    ## 3  Cell type 2         Gene 1  0.79717360 0.04769691 Spatial autocorrelation
-    ## 4  Cell type 2         Gene 2  0.43395116 0.15418847 Spatial autocorrelation
-    ## 5  Cell type 1         Gene 1  0.98611079 0.16109406                Variance
-    ## 6  Cell type 1 Gene 2, Gene 1  0.47484774 0.10921365              Covariance
-    ## 7  Cell type 1         Gene 2  1.16042620 0.16281522                Variance
-    ## 8  Cell type 2         Gene 1  1.74423723 0.24028553                Variance
-    ## 9  Cell type 2 Gene 2, Gene 1 -0.02255039 0.09370797              Covariance
-    ## 10 Cell type 2         Gene 2  0.79323323 0.13602459                Variance
-    ##         lower     upper
-    ## 1   0.0358521 0.7302367
-    ## 2   0.5523016 0.8145021
-    ## 3   0.7036894 0.8906578
-    ## 4   0.1317473 0.7361550
-    ## 5   0.6703722 1.3018493
-    ## 6   0.2607929 0.6889026
-    ## 7   0.8413142 1.4795382
-    ## 8   1.2732862 2.2151882
-    ## 9  -0.2062146 0.1611139
-    ## 10  0.5266299 1.0598365
+    ##      cell_type           gene  estim    SE              param_type  lower upper
+    ## 1  Cell type 1         Gene 1  0.383 0.177 Spatial autocorrelation  0.036 0.730
+    ## 2  Cell type 1         Gene 2  0.683 0.067 Spatial autocorrelation  0.552 0.815
+    ## 3  Cell type 2         Gene 1  0.797 0.048 Spatial autocorrelation  0.704 0.891
+    ## 4  Cell type 2         Gene 2  0.434 0.154 Spatial autocorrelation  0.132 0.736
+    ## 5  Cell type 1         Gene 1  0.986 0.161                Variance  0.670 1.302
+    ## 6  Cell type 1 Gene 2, Gene 1  0.475 0.109              Covariance  0.261 0.689
+    ## 7  Cell type 1         Gene 2  1.160 0.163                Variance  0.841 1.480
+    ## 8  Cell type 2         Gene 1  1.744 0.240                Variance  1.273 2.215
+    ## 9  Cell type 2 Gene 2, Gene 1 -0.023 0.094              Covariance -0.206 0.161
+    ## 10 Cell type 2         Gene 2  0.793 0.136                Variance  0.527 1.060
 
 In this simulation setup, we can visually check if the resulting
-confidence intervals contain the true values we set originally. In this
-result, it is only for the first parameter, which corresponds to the
-spatial autocorrelation of gene 1 in cell type 1, that the estimated
-confidence interval of $`(-0.049, 0.692)`$ does not contain the true
-value of $`0`$ in this case.
+confidence intervals contain the true values we set originally.
 
 ### Case study
 
-Coming soon `emo::ji("sunglasses")`
+Coming soon 😎

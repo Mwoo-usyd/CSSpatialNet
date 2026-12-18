@@ -75,6 +75,7 @@ Ghazanfar</h4>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://vctrs.r-lib.org/" class="external-link">vctrs</a></span><span class="op">)</span> <span class="co"># for vec_rep_each</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/r-gregmisc/gtools" class="external-link">gtools</a></span><span class="op">)</span> <span class="co"># for rdirichlet</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/hadley/emo" class="external-link">emo</a></span><span class="op">)</span> <span class="co"># for emo::ji</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span> <span class="co"># for across, mutate</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
@@ -301,43 +302,29 @@ interpreted to analyse the input dataset.</p>
 <code class="sourceCode R"><span><span class="va">CI_dataframe</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_CIs.html">calculate_CIs</a></span><span class="op">(</span>X <span class="op">=</span> <span class="va">X</span>, </span>
 <span>                              proportions <span class="op">=</span> <span class="va">props_mat</span>, </span>
 <span>                              CSSpatialNet_output <span class="op">=</span> <span class="va">csspatialnet_out</span><span class="op">)</span></span>
-<span><span class="va">CI_dataframe</span></span></code></pre></div>
-<pre><code><span><span class="co">##      cell_type           gene       estim         SE              param_type</span></span>
-<span><span class="co">## 1  Cell type 1         Gene 1  0.38304440 0.17714218 Spatial autocorrelation</span></span>
-<span><span class="co">## 2  Cell type 1         Gene 2  0.68340186 0.06688912 Spatial autocorrelation</span></span>
-<span><span class="co">## 3  Cell type 2         Gene 1  0.79717360 0.04769691 Spatial autocorrelation</span></span>
-<span><span class="co">## 4  Cell type 2         Gene 2  0.43395116 0.15418847 Spatial autocorrelation</span></span>
-<span><span class="co">## 5  Cell type 1         Gene 1  0.98611079 0.16109406                Variance</span></span>
-<span><span class="co">## 6  Cell type 1 Gene 2, Gene 1  0.47484774 0.10921365              Covariance</span></span>
-<span><span class="co">## 7  Cell type 1         Gene 2  1.16042620 0.16281522                Variance</span></span>
-<span><span class="co">## 8  Cell type 2         Gene 1  1.74423723 0.24028553                Variance</span></span>
-<span><span class="co">## 9  Cell type 2 Gene 2, Gene 1 -0.02255039 0.09370797              Covariance</span></span>
-<span><span class="co">## 10 Cell type 2         Gene 2  0.79323323 0.13602459                Variance</span></span>
-<span><span class="co">##         lower     upper</span></span>
-<span><span class="co">## 1   0.0358521 0.7302367</span></span>
-<span><span class="co">## 2   0.5523016 0.8145021</span></span>
-<span><span class="co">## 3   0.7036894 0.8906578</span></span>
-<span><span class="co">## 4   0.1317473 0.7361550</span></span>
-<span><span class="co">## 5   0.6703722 1.3018493</span></span>
-<span><span class="co">## 6   0.2607929 0.6889026</span></span>
-<span><span class="co">## 7   0.8413142 1.4795382</span></span>
-<span><span class="co">## 8   1.2732862 2.2151882</span></span>
-<span><span class="co">## 9  -0.2062146 0.1611139</span></span>
-<span><span class="co">## 10  0.5266299 1.0598365</span></span></code></pre>
+<span></span>
+<span><span class="co"># round dataframe to 3 decimal places</span></span>
+<span><span class="va">CI_dataframe</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/where.html" class="external-link">where</a></span><span class="op">(</span><span class="va">is.numeric</span><span class="op">)</span>, <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">.x</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##      cell_type           gene  estim    SE              param_type  lower upper</span></span>
+<span><span class="co">## 1  Cell type 1         Gene 1  0.383 0.177 Spatial autocorrelation  0.036 0.730</span></span>
+<span><span class="co">## 2  Cell type 1         Gene 2  0.683 0.067 Spatial autocorrelation  0.552 0.815</span></span>
+<span><span class="co">## 3  Cell type 2         Gene 1  0.797 0.048 Spatial autocorrelation  0.704 0.891</span></span>
+<span><span class="co">## 4  Cell type 2         Gene 2  0.434 0.154 Spatial autocorrelation  0.132 0.736</span></span>
+<span><span class="co">## 5  Cell type 1         Gene 1  0.986 0.161                Variance  0.670 1.302</span></span>
+<span><span class="co">## 6  Cell type 1 Gene 2, Gene 1  0.475 0.109              Covariance  0.261 0.689</span></span>
+<span><span class="co">## 7  Cell type 1         Gene 2  1.160 0.163                Variance  0.841 1.480</span></span>
+<span><span class="co">## 8  Cell type 2         Gene 1  1.744 0.240                Variance  1.273 2.215</span></span>
+<span><span class="co">## 9  Cell type 2 Gene 2, Gene 1 -0.023 0.094              Covariance -0.206 0.161</span></span>
+<span><span class="co">## 10 Cell type 2         Gene 2  0.793 0.136                Variance  0.527 1.060</span></span></code></pre>
 <p>In this simulation setup, we can visually check if the resulting
-confidence intervals contain the true values we set originally. In this
-result, it is only for the first parameter, which corresponds to the
-spatial autocorrelation of gene 1 in cell type 1, that the estimated
-confidence interval of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0.049</mn><mo>,</mo><mn>0.692</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-0.049, 0.692)</annotation></semantics></math>
-does not contain the true value of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
-in this case.</p>
+confidence intervals contain the true values we set originally.</p>
 </div>
 <div class="section level3">
 <h3 id="case-study">Case study<a class="anchor" aria-label="anchor" href="#case-study"></a>
 </h3>
-<p>Coming soon <code>emo::ji("sunglasses")</code></p>
+<p>Coming soon 😎</p>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
