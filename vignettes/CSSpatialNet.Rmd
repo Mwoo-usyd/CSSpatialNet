@@ -32,6 +32,7 @@ library(ggplot2) # for ggplot
 library(vctrs) # for vec_rep_each
 library(gtools) # for rdirichlet
 library(emo) # for emo::ji
+library(dplyr) # for across, mutate
 
 set.seed(2026)
 ```
@@ -204,16 +205,17 @@ analyse the input dataset.
 CI_dataframe <- calculate_CIs(X = X, 
                               proportions = props_mat, 
                               CSSpatialNet_output = csspatialnet_out)
-CI_dataframe
+
+# round dataframe to 3 decimal places
+CI_dataframe %>%
+  mutate(across(where(is.numeric), ~ round(.x, digits = 3))) %>%
+  print()
 ```
 
 In this simulation setup, we can visually check if the resulting confidence 
-intervals contain the true values we set originally. In this result, it is only
-for the first parameter, which corresponds to the spatial autocorrelation of 
-gene 1 in cell type 1, that the estimated confidence interval of 
-$(-0.049, 0.692)$ does not contain the true value of $0$ in this case. 
+intervals contain the true values we set originally. 
 
 ## Case study
 
-Coming soon `emo::ji("sunglasses")`
+Coming soon `r emo::ji("sunglasses")`
 
